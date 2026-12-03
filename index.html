@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Паттерны проектирования — шпаргалка</title>
+<style>
+  :root{
+    --bg:#12141c; --panel:#1b1e2b; --card:#202434; --border:#2e3348;
+    --text:#e7e9f2; --muted:#9aa0b8; --accent:#7aa2f7; --accent2:#bb9af7;
+    --code-bg:#161927; --tag1:#3b4a6b; --tag2:#5b3a5e; --tag3:#2f4f45;
+  }
+  [data-theme="light"]{
+    --bg:#f5f6fa; --panel:#ffffff; --card:#ffffff; --border:#e3e6ef;
+    --text:#24283b; --muted:#6b7190; --accent:#2f6fed; --accent2:#9856c9;
+    --code-bg:#1a1c26; --tag1:#dbe4f7; --tag2:#efdcf0; --tag3:#d8ece3;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; line-height:1.55; transition:background .25s,color .25s;}
+  header{position:sticky; top:0; z-index:10; background:var(--panel); border-bottom:1px solid var(--border); padding:14px 20px 12px;}
+  .head-row{display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:860px; margin:0 auto;}
+  h1{font-size:1.25rem; font-weight:700;}
+  h1 span{color:var(--accent);}
+  .sub{color:var(--muted); font-size:.85rem; margin-top:2px;}
+  #themeBtn{background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 12px; cursor:pointer; font-size:1rem;}
+  #themeBtn:hover{border-color:var(--accent);}
+  .search-wrap{max-width:860px; margin:12px auto 4px;}
+  #search{width:100%; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:.95rem; outline:none;}
+  #search:focus{border-color:var(--accent);}
+  #counter{max-width:860px; margin:8px auto 0; color:var(--muted); font-size:.82rem; min-height:1.2em;}
+  nav{max-width:860px; margin:10px auto 0; display:flex; gap:8px; flex-wrap:wrap;}
+  nav a{color:var(--accent); text-decoration:none; font-size:.85rem; border:1px solid var(--border); border-radius:999px; padding:4px 12px;}
+  nav a:hover{border-color:var(--accent);}
+  main{max-width:860px; margin:0 auto; padding:24px 20px 60px;}
+  section{margin-bottom:36px;}
+  h2{font-size:1.1rem; display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+  .count{color:var(--muted); font-size:.8rem; font-weight:400;}
+  details{background:var(--card); border:1px solid var(--border); border-radius:12px; margin-bottom:10px; overflow:hidden; transition:border-color .2s;}
+  details[open]{border-color:var(--accent);}
+  summary{cursor:pointer; padding:14px 18px; display:flex; align-items:baseline; gap:10px; list-style:none; user-select:none;}
+  summary::-webkit-details-marker{display:none;}
+  summary:hover{background:rgba(122,162,247,.06);}
+  .pname{font-weight:700; font-size:1rem;}
+  .pen{color:var(--muted); font-size:.82rem; font-style:italic;}
+  .idea-line{color:var(--muted); font-size:.85rem; flex-basis:100%; display:block; margin-top:2px;}
+  summary div.wrap{flex:1;}
+  details .body{padding:2px 18px 18px; border-top:1px solid var(--border);}
+  .analogy{color:var(--accent2); font-size:.9rem; margin:14px 0 10px; padding-left:12px; border-left:3px solid var(--accent2);}
+  h3{font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:14px 0 6px;}
+  ul.when{margin:0 0 4px 18px; font-size:.9rem;}
+  ul.when li{margin-bottom:3px;}
+  pre{background:var(--code-bg); color:#c0caf5; border-radius:10px; padding:14px 16px; overflow-x:auto; font-size:.83rem; line-height:1.6; margin:8px 0 4px; font-family:"SF Mono",Consolas,Menlo,monospace;}
+  .tip{font-size:.85rem; color:var(--muted); margin-top:10px;}
+  .tip b{color:var(--accent);}
+  footer{max-width:860px; margin:0 auto; padding:0 20px 40px; color:var(--muted); font-size:.8rem; text-align:center;}
+  @media (max-width:600px){ .pen{display:block;} }
+</style>
+</head>
+<body data-theme="dark">
+<header>
+  <div class="head-row">
+    <div>
+      <h1>Паттерны проектирования <span>·</span> шпаргалка</h1>
+      <div class="sub">23 классических паттерна GoF: порождающие, структурные, поведенческие</div>
+    </div>
+    <button id="themeBtn" title="Сменить тему">🌙</button>
+  </div>
+  <div class="search-wrap"><input id="search" type="search" placeholder="Поиск по паттернам: factory, observer, адаптер…"></div>
+  <nav>
+    <a href="#creational">🏗 Порождающие</a>
+    <a href="#structural">🧱 Структурные</a>
+    <a href="#behavioral">🎭 Поведенческие</a>
+  </nav>
+  <div id="counter"></div>
+</header>
+<main id="content"></main>
+<footer>GoF · «Design Patterns» Gamma, Helm, Johnson, Vlissides (1994) · примеры на JavaScript · самодостаточная страница для GitHub Pages</footer>
+
+<script>
+const DATA = [
+{id:"creational", icon:"🏗", title:"Порождающие", patterns:[
+{n:"Фабричный метод", en:"Factory Method", idea:"Общий интерфейс создания объектов, конкретный класс выбирают подклассы.",
+ analogy:"Диспетчер такси: вы заказываете «машину», а какая приедет — эконом или бизнес — решает служба.",
+ when:["Не знаешь заранее, какие типы объектов понадобятся.","Хочешь передать решение о создании подклассам или библиотеке.","Нужна единая точка создания вместо раскиданных new по коду."],
+ code:"class Dialog {\n  createButton(){}\n}\nclass WinDialog extends Dialog {\n  createButton(){ return new WindowsButton(); }\n}\nclass WebDialog extends Dialog {\n  createButton(){ return new HtmlButton(); }\n}\n\n// клиент не знает, какая кнопка вернётся\nconst dialog = isWindows ? new WinDialog() : new WebDialog();\nconst btn = dialog.createButton();",
+ tip:"Не путай с простой фабрикой-функцией: здесь суть в наследовании и переопределении шага создания."},
+{n:"Абстрактная фабрика", en:"Abstract Factory", idea:"Создаёт семьи связанных объектов, не привязывая код к их конкретным классам.",
+ analogy:"Мебельный гарнитур: взял «стиль модерн» — и стул, и стол, и шкаф автоматически в одном стиле.",
+ when:["Система должна работать с несколькими семьями продуктов.","Нужно гарантировать совместимость объектов одной семьи.","Семьи продуктов известны заранее и меняются редко."],
+ code:"const WinFactory = { button: WinButton, checkbox: WinCheckbox };\nconst MacFactory = { button: MacButton, checkbox: MacCheckbox };\n\nfunction renderUI(factory) {\n  new factory.button();\n  new factory.checkbox();\n  // вся семья контролов в одном стиле\n}\n\nrenderUI(MacFactory);",
+ tip:"Отличается от фабричного метода уровнем: там один продукт, здесь — целая семья."},
+{n:"Строитель", en:"Builder", idea:"Собирает сложный объект пошагово, отделяя процесс сборки от представления.",
+ analogy:"Заказ бургера: «булочка, без лука, двойной сыр» — каждый шаг отдельно, результат один объект.",
+ when:["Объект требует много обязательных параметров (боремся с «телескопическими» конструкторами).","Один и тот же процесс сборки даёт разные представления.","Нужен неизменяемый объект, который собирается до конца."],
+ code:"class PizzaBuilder {\n  constructor(){ this.pizza = { parts: [] }; }\n  addSauce(){ this.pizza.parts.push('соус'); return this; }\n  addCheese(){ this.pizza.parts.push('сыр'); return this; }\n  addSeafood(){ this.pizza.parts.push('морепродукты'); return this; }\n  build(){ return this.pizza; }\n}\n\nconst pizza = new PizzaBuilder().addSauce().addCheese().build();\n// цепочки методов (fluent interface) — классический признак Builder",
+ tip:"В отличие от фабрики, Builder строит объект по шагам, а не создаёт одной командой."},
+{n:"Прототип", en:"Prototype", idea:"Создаёт новые объекты копированием уже готового экземпляра.",
+ analogy:"Ctrl+C / Ctrl+V: не рисуешь заново — клонируешь и правишь копию.",
+ when:["Создание объекта дорогое (обращение к БД, тяжёлые вычисления).","Классы известны в рантайме, и проще клонировать существующий.","Нужно много похожих объектов с мелкими отличиями."],
+ code:"const baseCar = { wheels: 4, drive(){ return 'еху!'; } };\n\n// клонирование: свойство + поведение\nconst sportCar = Object.create(baseCar);\nsportCar.turbo = true;\n\n// глубокая копия обычных данных\nconst clone = structuredClone({ a: 1, nested: { b: 2 } });",
+ tip:"Опасность — неглубокое копирование: ссылки на общие объекты «протекут» между клонами."},
+{n:"Одиночка", en:"Singleton", idea:"Гарантирует единственный экземпляр класса и даёт глобальную точку доступа к нему.",
+ analogy:"Правительство страны: оно одно на всех, и добраться до него можно из любого места.",
+ when:["Ровно один экземпляр принципиален: конфиг, пул соединений, логгер.","Нужен общий доступ без передачи объекта через все слои."],
+ code:"class Config {\n  static instance;\n  constructor(data) {\n    if (Config.instance) return Config.instance; // уже создан — вернём его\n    this.data = data;\n    Config.instance = this;\n  }\n}\n\nconst a = new Config({ theme: 'dark' });\nconst b = new Config({ theme: 'light' });\nconsole.log(a === b);        // true\nconsole.log(b.data.theme);   // 'dark' — новый объект не создался",
+ tip:"Часто злоупотребляют: глобальное состояние усложняет тесты. Сначала спроси себя, точно ли нужен именно Singleton."}
+]},
+{id:"structural", icon:"🧱", title:"Структурные", patterns:[
+{n:"Адаптер", en:"Adapter", idea:"Превращает интерфейс одного класса в интерфейс, который ожидает клиент.",
+ analogy:"Переходник с европейской вилки на американскую розетку: прибор не меняем — меняем подключение.",
+ when:["Нужно подружить старый код с новой библиотекой.","Интерфейс стороннего класса не совпадает с ожидаемым.","Переписывать источник нельзя — оборачиваем его."],
+ code:"class OldApi {\n  getData(){ return '{\"name\":\"cat\"}'; }  // возвращает строку\n}\n\nclass Adapter {\n  constructor(oldApi){ this.oldApi = oldApi; }\n  getData(){ return JSON.parse(this.oldApi.getData()); } // приводим к объекту\n}\n\nconst data = new Adapter(new OldApi()).getData();\nconsole.log(data.name); // 'cat'",
+ tip:"Если меняешь интерфейс ради будущей совместимости — это Adapter. Если прячешь сложность — это уже Facade."},
+{n:"Мост", en:"Bridge", idea:"Разделяет абстракцию и реализацию на две независимые иерархии.",
+ analogy:"Пульт и телевизор: пульт один, телевизоры разные — и то, и другое можно менять независимо.",
+ when:["Классов становится много из-за комбинаций (форма × цвет, устройство × пульт).","Хочешь менять реализацию на лету без перевыпуска абстракций."],
+ code:"class Remote {\n  constructor(device){ this.device = device; }  // мост к реализации\n  toggle(){ this.device.isEnabled() ? this.device.off() : this.device.on(); }\n}\nclass BasicRemote extends Remote {\n  mute(){ this.device.setVolume(0); }\n}\nclass Tv { isEnabled(){ return false; } on(){} off(){} setVolume(v){} }\n\nconst remote = new BasicRemote(new Tv()); // 2 иерархии вместо комбинаторики",
+ tip:"Мост — про «две оси изменений» (что и как), а не про простую обёртку."},
+{n:"Компоновщик", en:"Composite", idea:"Собирает объекты в дерево и работает с одиночными и составными одинаково.",
+ analogy:"Файловая система: файл и папка — оба «элемент», у папки внутри ещё элементы.",
+ when:["Данные образуют иерархию (меню, категории, DOM-подобные структуры).","Клиенту всё равно, работает он с листом или с веткой."],
+ code:"const file = { name: 'a.txt', print(){ console.log(this.name); } };\nconst folder = {\n  name: 'docs',\n  children: [file],\n  add(child){ this.children.push(child); },\n  print(){\n    console.log(this.name);\n    this.children.forEach(c => c.print()); // рекурсия по дереву\n  }\n};\nfolder.add({ name: 'b.txt', print(){ console.log(this.name); } });\nfolder.print();",
+ tip:"Ключ паттерна — общий интерфейс «листа» и «ветки», тогда рекурсия получается сама."},
+{n:"Декоратор", en:"Decorator", idea:"Добавляет объекту новое поведение, оборачивая его, без изменения класса.",
+ analogy:"Кофе + молоко + сироп: база не меняется, каждая добавка просто оборачивает предыдущую.",
+ when:["Хочешь расширять функциональность в рантайме.","Наследование даёт взрыв классов (горячий/холодный × с молоком/с сахаром × …)."],
+ code:"class Coffee { cost(){ return 50; } }\nclass Milk {\n  constructor(drink){ this.drink = drink; }\n  cost(){ return this.drink.cost() + 20; }\n}\nclass Syrup {\n  constructor(drink){ this.drink = drink; }\n  cost(){ return this.drink.cost() + 15; }\n}\n\nconsole.log(new Syrup(new Milk(new Coffee())).cost()); // 85",
+ tip:"В JS декоратор по духу — это и высокоуровневая функция-обёртка: same идея, меньше церемоний."},
+{n:"Фасад", en:"Facade", idea:"Даёт простой единый интерфейс к сложной подсистеме.",
+ analogy:"Служба поддержки «одним звонком»: сам решаешь вопрос, а не ходишь по кабинетам.",
+ when:["Подсистема сложна и запутанна, а нужно 2–3 типовых операции.","Хочешь ослабить связанность клиента с деталями реализации."],
+ code:"const paymentFacade = {\n  pay(card, amount) {\n    validateCard(card);      // 1. проверка\n    authorize(card, amount); // 2. авторизация\n    withdraw(card, amount);  // 3. списание\n    logTransaction(amount);  // 4. логирование\n  }\n};\n\n// клиент видит одну строку вместо четырёх шагов\npaymentFacade.pay(card, 1000);",
+ tip:"Фасад не запрещает доступ к подсистеме напрямую — он добавляет удобный вход."},
+{n:"Легковес", en:"Flyweight", idea:"Разделяет общее состояние между множеством объектов вместо его дублирования.",
+ analogy:"Буквы шрифта: символ «а» хранится один раз, а рисуется хоть миллион раз.",
+ when:["Огромное число однотипных объектов съедает память.","Большая часть их состояния совпадает и может быть вынесена наружу."],
+ code:"class TreeType {\n  constructor(color) { this.color = color; }\n  draw(x, y){ console.log(`дерево ${this.color} в ${x}:${y}`); }\n}\n\nconst factory = {};\nfunction getTreeType(color){\n  return factory[color] ||= new TreeType(color); // один объект на цвет\n}\n\ngetTreeType('зелёный').draw(1, 1); // внешнее состояние (координаты) передаём снаружи",
+ tip:"Раздели состояние: внутреннее (общее, неизменное) — в Flyweight, внешнее (уникальное) — передавай параметром."},
+{n:"Заместитель", en:"Proxy", idea:"Даёт объект-дублёр, который контролирует доступ к оригиналу: ленивая загрузка, кэш, права.",
+ analogy:"Пропуск на предприятие: не пускают прямо к серверной, сначала проверяют права.",
+ when:["Объект тяжёлый и его создание нужно отложить.","Нужен контроль доступа, кэширование или логирование обращений.","Удалённый объект хочется «притворить» локальным."],
+ code:"const heavy = {\n  data: null,\n  compute(){ this.data = 'дорогое вычисление'; return this.data; }\n};\n\nconst cachingProxy = new Proxy(heavy, {\n  get(target, prop) {\n    console.log('доступ к свойству:', prop); // контроль доступа\n    return target[prop];\n  }\n});\n\nconsole.log(cachingProxy.compute()); // с логом\nconsole.log(cachingProxy.compute());",
+ tip:"Proxy и Decorator выглядят одинаково, но Proxy управляет доступом к объекту, а Decorator — добавляет поведение."}
+]},
+{id:"behavioral", icon:"🎭", title:"Поведенческие", patterns:[
+{n:"Цепочка обязанностей", en:"Chain of Responsibility", idea:"Запрос проходит по цепочке обработчиков, пока один из них его не обработает.",
+ analogy:"Техподдержка: первый оператор не справился — перевёл на второй, тот на третий.",
+ when:["Несколько обработчиков могут откликнуться на один запрос.","Порядок обработки должен определяться динамически.","Хочешь развязать отправителя и получателей."],
+ code:"const line1 = (next) => (req) => {\n  if (req.level <= 1) return console.log('линия 1: решил');\n  next(req);\n};\nconst line2 = (next) => (req) => {\n  if (req.level <= 2) return console.log('линия 2: решил');\n  next(req);\n};\n\nconst chain = line1(line2(() => console.log('не решили')));\nchain({ level: 2 });",
+ tip:"Следи, чтобы у цепочки всегда был конец — иначе запрос «зависнет» без ответа."},
+{n:"Команда", en:"Command", idea:"Оборачивает запрос в объект: его можно хранить, передавать, отменять и ставить в очередь.",
+ analogy:"Заказ в ресторане: официант записывает на листок — заказ можно отменить, повторить, передать повару.",
+ when:["Нужны undo/redo, очередь задач или отложенное выполнение.","Хочешь параметризовать объекты действием (кнопки, хоткеи, макросы)."],
+ code:"class Light { on(){ console.log('свет включён'); } off(){ console.log('свет выключен'); } }\n\nconst onCmd  = (light) => () => light.on();\nconst offCmd = (light) => () => light.off();\n\nconst history = [];\nconst run = (cmd) => { cmd(); history.push(cmd); };  // стек для undo\n\nconst light = new Light();\nrun(onCmd(light));\nrun(offCmd(light));\nconsole.log('undo:');\nhistory.pop()(); // отмена последней команды",
+ tip:"Command — про инкапсуляцию действия, Observer — про рассылку событий. Не перепутай, хотя оба «развязывают»."},
+{n:"Интерпретатор", en:"Interpreter", idea:"Задаёт грамматику языка и интерпретатор для её выражений.",
+ analogy:"Переводчик: у него есть словарь (грамматика) и правила, как складывать фразы в смысл.",
+ when:["Есть простой язык и его запросы надо часто выполнять (формулы, фильтры, SQL-подобные выражения).","Грамматика простая — деревья не превращаются в заросли."],
+ code:"const env = { x: 10, y: 5 };\n// выражение: x + y  →  ['+', 'x', 'y']\nfunction evaluate(node) {\n  if (Array.isArray(node)) {\n    const [op, left, right] = node;\n    if (op === '+') return evaluate(left) + evaluate(right);\n    if (op === '*') return evaluate(left) * evaluate(right);\n  }\n  return env[node]; // переменная или число\n}\n\nevaluate(['+', 'x', ['*', 'y', 'y']]); // 10 + 5*5 = 35",
+ tip:"Если грамматика разрастается — возможно, пора брать готовый парсер, а не строить свой."},
+{n:"Итератор", en:"Iterator", idea:"Даёт обход элементов коллекции по порядку, не раскрывая её внутреннего устройства.",
+ analogy:"Пульт от телевизора: листаешь каналы по порядку, не зная, как устроена телетрансляция.",
+ when:["Нужен единый способ обхода разных коллекций.","Хочешь несколько параллельных обходов одной коллекции.","Скрываешь структуру коллекции за интерфейсом обхода."],
+ code:"const words = ['кот', 'пёс', 'ёж'];\n// встроенный итератор JS — просто for…of\nfor (const w of words) console.log(w);\n\n// свой итератор\nfunction makeIterator(arr) {\n  let i = 0;\n  return { next: () => (i < arr.length\n    ? { value: arr[i++], done: false }\n    : { done: true }) };\n}\nconst it = makeIterator(words);\nconsole.log(it.next().value); // 'кот'",
+ tip:"В современных языках итераторы встроены — паттерн живёт в синтаксисе: for…of, generators, stream API."},
+{n:"Посредник", en:"Mediator", idea:"Централизует общение объектов: они не знают друг о друге, только о посреднике.",
+ analogy:"Диспетчер аэропорта: пилоты не договариваются напрямую — все команды идут через башню.",
+ when:["Многие объекты завязаны друг на друга и их связи разрастаются в паутину.","Хочешь переиспользовать компоненты, лишённые прямых связей."],
+ code:"class Chat {\n  users = [];\n  join(user){ this.users.push(user); user.chat = this; }\n  send(from, msg){ this.users.forEach(u => u !== from && u.receive(msg)); }\n}\nclass User {\n  receive(msg){ console.log(`получил: ${msg}`); }\n  send(msg){ this.chat.send(this, msg); }\n}\n\nconst chat = new Chat();\nconst anna = new User(), boris = new User();\nchat.join(anna); chat.join(boris);\nanna.send('привет!'); // boris получит через посредника",
+ tip:"Посредник противObserver: Mediator — двусторонние связи через центр, Observer — вещание в одну сторону."},
+{n:"Снимок", en:"Memento", idea:"Сохраняет и восстанавливает прежнее состояние объекта, не раскрывая его внутренностей.",
+ analogy:"Ctrl+Z или сохранение в игре: откатился — и ты в прошлой точке.",
+ when:["Нужны undo/redo или восстановление после сбоя.","Прямой доступ к внутреннему состоянию нарушит инкапсуляцию."],
+ code:"class Editor {\n  text = '';\n  save(){ return { text: this.text }; }        // снапшот\n  restore(memento){ this.text = memento.text; }\n}\n\nconst editor = new Editor();\nconst history = [];\n\neditor.text = 'черновик';\nhistory.push(editor.save());\neditor.text = 'черновик 2';\nhistory.push(editor.save());\n\neditor.restore(history[0]); // откат к первому состоянию\nconsole.log(editor.text);   // 'черновик'",
+ tip:"Храни снапшоты только с нужным «окном истории»: полный стек может съесть память."},
+{n:"Наблюдатель", en:"Observer", idea:"Объект рассылает события подписчикам, не зная о них ничего.",
+ analogy:"Подписка на канал: ты подписался — и новые выпуски сами приходят тебе, без опроса автора.",
+ when:["Одно событие должно обновлять много подписчиков.","Подписчиков много и они меняются в рантайме.","Хочешь развязать источник и обработчики."],
+ code:"class Subject {\n  observers = [];\n  subscribe(fn){ this.observers.push(fn); }\n  unsubscribe(fn){ this.observers = this.observers.filter(f => f !== fn); }\n  notify(data){ this.observers.forEach(fn => fn(data)); }\n}\n\nconst subject = new Subject();\nsubject.subscribe(d => console.log('получатель 1:', d));\nsubject.subscribe(d => console.log('получатель 2:', d));\nsubject.notify('новое событие');",
+ tip:"Убирай подписчиков, когда они не нужны, — иначе ловим утечки памяти и «зомби-обработчики»."},
+{n:"Состояние", en:"State", idea:"Объект меняет поведение в зависимости от своего внутреннего состояния — как будто меняет класс.",
+ analogy:"Телефон: заблокирован — реагирует одним образом, разблокирован — другим. Прибор один, «режимы» разные.",
+ when:["Поведение объекта зависит от стадии/режима, и switch'ей по состоянию становится слишком много.","Переходы между состояниями имеют сложные правила."],
+ code:"class Machine {\n  state = 'idle';\n  selectItem(){\n    this.state = 'awaitingPayment';\n  }\n  pay(){\n    if (this.state !== 'awaitingPayment') return; // оплата не в том состоянии — отказ\n    this.state = 'dispensing';\n    console.log('выдаём товар');\n    this.state = 'idle';\n  }\n}\n\nconst m = new Machine();\nm.selectItem(); m.pay(); // ok\nm.pay();                 // игнор: состояние 'idle'",
+ tip:"По сути, State — это Strategy с изменением стратегии самим объектом во времени."},
+{n:"Стратегия", en:"Strategy", idea:"Держит набор взаимозаменяемых алгоритмов и позволяет менять их на лету.",
+ analogy:"Навигатор: пешком, на машине, на велосипеде — маршрут строит один интерфейс, алгоритмы разные.",
+ when:["Есть семейство похожих алгоритмов, выбор между ними нужен в рантайме.","Хочешь убрать гигантский switch по типам поведения."],
+ code:"const strategies = {\n  sum: (a, b) => a + b,\n  mul: (a, b) => a * b,\n  pow: (a, b) => a ** b\n};\n\nfunction calc(x, y, name) {\n  return strategies[name](x, y);\n}\n\ncalc(2, 3, 'mul'); // 6\ncalc(2, 3, 'pow'); // 8",
+ tip:"В JS стратегия — часто просто функция. Класс — нужен, если алгоритму нужно своё состояние."},
+{n:"Шаблонный метод", en:"Template Method", idea:"Базовый класс фиксирует каркас алгоритма, а шаги переопределяют подклассы.",
+ analogy:"Бланк рецепта: порядок действий один («нарезать → готовить → подать»), но ингредиенты — свои.",
+ when:["Несколько классов делают одно и то же с шагами-вариациями.","Хочешь зафиксировать порядок шагов, оставив их содержание подклассам."],
+ code:"class Report {\n  print(){              // каркас — не трогать\n    this.header();\n    this.body();        // шаг, который переопределяют\n    this.footer();\n  }\n  header(){ console.log('=== отчёт ==='); }\n  body(){ throw new Error('переопредели меня'); }\n  footer(){ console.log('=== конец ==='); }\n}\n\nclass SalesReport extends Report {\n  body(){ console.log('продажи: 1 000 000'); }\n}\nnew SalesReport().print();",
+ tip:"Наследование для вариации шагов — палка о двух концах: удобно, но жёстко связывает классы."},
+{n:"Посетитель", en:"Visitor", idea:"Добавляет новую операцию к группе объектов, не меняя их классы.",
+ analogy:"Аудитор приходит в компанию и проводит свою проверку, не вмешиваясь в работу отделов.",
+ when:["Иерархия объектов стабильна, а операции над ними постоянно добавляются.","Нужен обход сложной структуры с разными действиями для разных типов узлов."],
+ code:"const shapes = [\n  { type: 'circle', r: 2 },\n  { type: 'square', a: 3 }\n];\n\nconst areaVisitor = {\n  circle: (s) => Math.PI * s.r ** 2,\n  square: (s) => s.a ** 2\n};\nconst nameVisitor = {\n  circle: () => 'круг',\n  square: () => 'квадрат'\n};\n\nconsole.log(shapes.map(s => areaVisitor[s.type](s)));\nconsole.log(shapes.map(s => nameVisitor[s.type](s)));",
+ tip:"Обратная сторона: добавить новый тип узла в Visitor — значит переписать всех посетителей."}
+]}
+];
+
+// ---------- рендер ----------
+const root = document.getElementById('content');
+DATA.forEach(group => {
+  const section = document.createElement('section');
+  section.id = group.id;
+  section.innerHTML = `<h2>${group.icon} ${group.title} <span class="count" data-count="${group.id}"></span></h2>`;
+  group.patterns.forEach((p, i) => {
+    const det = document.createElement('details');
+    det.className = 'pattern-card';
+    det.dataset.search = (p.n + ' ' + p.en + ' ' + p.idea + ' ' + p.when.join(' ')).toLowerCase();
+    det.innerHTML = `
+      <summary><div class="wrap">
+        <span class="pname">${p.n}</span><span class="pen">${p.en}</span>
+        <span class="idea-line">${p.idea}</span>
+      </div></summary>
+      <div class="body">
+        <div class="analogy">💡 ${p.analogy}</div>
+        <h3>Когда использовать</h3>
+        <ul class="when">${p.when.map(w => `<li>${w}</li>`).join('')}</ul>
+        <h3>Пример</h3>
+        <pre><code>${p.code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</code></pre>
+        <div class="tip">💬 <b>На заметку:</b> ${p.tip}</div>
+      </div>`;
+    section.appendChild(det);
+  });
+  root.appendChild(section);
+});
+
+// ---------- поиск ----------
+const search = document.getElementById('search');
+const counter = document.getElementById('counter');
+search.addEventListener('input', () => {
+  const q = search.value.trim().toLowerCase();
+  let found = 0;
+  DATA.forEach(g => {
+    let vis = 0;
+    document.querySelectorAll(`#${g.id} details`).forEach(d => {
+      const show = !q || d.dataset.search.includes(q);
+      d.hidden = !show;
+      if (show) vis++;
+    });
+    if (q) found += vis;
+    document.getElementById(g.id).hidden = q && vis === 0;
+    const c = document.querySelector(`[data-count="${g.id}"]`);
+    c.textContent = q ? `${vis} найдено` : `${g.patterns.length} паттернов`;
+  });
+  counter.textContent = q ? `Найдено паттернов: ${found}` : '';
+});
+
+// ---------- тема ----------
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  const next = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.body.dataset.theme = next;
+  btn.textContent = next === 'dark' ? '🌙' : '☀️';
+  try { localStorage.setItem('patterns-theme', next); } catch(e){}
+});
+try {
+  const saved = localStorage.getItem('patterns-theme');
+  if (saved) {
+    document.body.dataset.theme = saved;
+    btn.textContent = saved === 'dark' ? '🌙' : '☀️';
+  }
+} catch(e){}
+</script>
+</body>
+</html>
